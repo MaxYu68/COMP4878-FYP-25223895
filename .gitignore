@@ -8,3 +8,9 @@ __pycache__/
 .vscode/
 .idea/
 .env
+build/
+**/build/
+.dart_tool/
+**/.dart_tool/
+*.xcworkspace
+*.xcodeproj

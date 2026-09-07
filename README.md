@@ -44,8 +44,8 @@ fyp-career-platform/
 ├── scrapers/                 # Scrapy spider project
 │   └── job_scraper/
 ├── database/                 # MySQL database scripts
-│   ├── schema.sql            # Table structures
-│   └── seed.sql              # Mock testing data
+│   └─── schema.sql           # Table structures
+├── frontend/                 # Flutter
 ├── docker-compose.yml        # MySQL Docker config
 ├── .gitignore
 └── README.md
