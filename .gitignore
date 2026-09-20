@@ -14,3 +14,4 @@ build/
 **/.dart_tool/
 *.xcworkspace
 *.xcodeproj
+models/
