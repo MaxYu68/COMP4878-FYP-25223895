@@ -35,7 +35,11 @@ def normalize_skill(candidate_skill):
         return pref_original_map[cand_lower]
 
     if cand_lower in alt_to_pref_map:
-        return clean_esco_label(alt_to_pref_map[cand_lower])
+        pref = clean_esco_label(alt_to_pref_map[cand_lower])
+        # Agile → "ICT project management methodologies" Fix
+        if len(pref.split()) >= 3 and len(candidate_skill.split()) <= 2:
+            return candidate_skill
+        return pref
 
     return candidate_skill
 

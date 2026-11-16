@@ -12,10 +12,11 @@ CREATE TABLE IF NOT EXISTS Jobs (
     job_id INT AUTO_INCREMENT PRIMARY KEY,
     job_title VARCHAR(255) NOT NULL,
     company VARCHAR(255),
-    description TEXT,
-    required_skills TEXT,
+    requirements JSON,
+    skills TEXT,
     source_url VARCHAR(255),
-    scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (source_url)
 );
 
 CREATE TABLE IF NOT EXISTS Skills (

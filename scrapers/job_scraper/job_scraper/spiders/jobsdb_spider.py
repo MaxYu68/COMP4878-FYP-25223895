@@ -3,8 +3,8 @@ import scrapy
 class JobsdbSpider(scrapy.Spider):
     name = "jobsdb"
     allowed_domains = ["hk.jobsdb.com"]
-    start_urls = ["https://hk.jobsdb.com/software-engineer-jobs"]
-    max_pages = 1
+    start_urls = ["https://hk.jobsdb.com/software-engineer-jobs"] #data analyst*3, IT support*3
+    max_pages = 3
 
     def parse(self, response):
         current_page = response.meta.get('current_page', 1)
@@ -28,7 +28,7 @@ class JobsdbSpider(scrapy.Spider):
                 }
 
                 yield response.follow(
-                    full_job_url, 
+                    full_job_url,   
                     callback=self.parse_detail, 
                     cb_kwargs={'item_data': item_data}
                 )

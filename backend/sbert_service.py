@@ -1,3 +1,5 @@
+import re
+
 import torch
 import os
 from sentence_transformers import SentenceTransformer, util
@@ -52,12 +54,35 @@ resume_skills2 = [
     "Agile Development Practices"
 ]
 
+def exact_hit(skill, lines):
+    pattern = r"(?<!\w)" + re.escape(skill.lower()) + r"(?!\w)"
+    for i, line in enumerate(lines):
+        if re.search(pattern, line.lower()):
+            return i
+    return None
+
 def match_sbert(jd_skills, resume_skills, threshold=0.7, promprts=False):
+    matched_skills, missing_skills, remaining = [], [], []
+
+    for skill in jd_skills:
+        idx = exact_hit(skill, resume_skills)
+        if idx is not None:
+            matched_skills.append({
+                "jd_requirement": skill,
+                "matched_by_resume": resume_skills[idx],
+                "similarity": 1.0
+            })
+        else:
+            remaining.append(skill)
+
+    if not remaining:
+        return matched_skills, missing_skills
+
     if promprts:
-        jd_prompts = [f"Represent this sentence for searching relevant passages: {skill}" for skill in jd_skills]
+        jd_prompts = [f"Represent this sentence for searching relevant passages: {skill}" for skill in remaining]
         jd_vecs = model.encode(jd_prompts, convert_to_tensor=True)
     else:
-        jd_vecs = model.encode(jd_skills, convert_to_tensor=True)
+        jd_vecs = model.encode(remaining, convert_to_tensor=True)
 
     resume_vecs = model.encode(resume_skills, convert_to_tensor=True)
 
@@ -65,10 +90,9 @@ def match_sbert(jd_skills, resume_skills, threshold=0.7, promprts=False):
 
     THRESHOLD = threshold
 
-    matched_skills = []
-    missing_skills = []
 
-    for i, jd_skill in enumerate(jd_skills):
+
+    for i, jd_skill in enumerate(remaining):
         scores = similarity_matrix[i]
         best_idx = torch.argmax(scores).item()
         best_score = scores[best_idx].item()

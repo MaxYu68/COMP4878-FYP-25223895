@@ -12,7 +12,20 @@ if os.path.exists(MODEL_DIR) and os.listdir(MODEL_DIR):
 else:
     target = MODEL_NAME
 
-nlp = pipeline("ner", model=target, tokenizer=target, aggregation_strategy="simple")
+nlp = pipeline("ner", model=target, tokenizer=target, aggregation_strategy="first")
+
+def chunk_bullets(bullets, tokenizer, max_tokens=400):
+    chunks, current, length = [], [], 0
+    for b in bullets:
+        n = len(tokenizer(b, add_special_tokens=False)['input_ids'])
+        if current and length + n > max_tokens:
+            chunks.append("\n".join(current))
+            current, length = [], 0
+        current.append(b)
+        length += n
+    if current:
+        chunks.append("\n".join(current))
+    return chunks
 
 def find_sentence_indices(skill, sentences_array):
     pattern = re.compile(rf'\b{re.escape(skill)}\b', re.IGNORECASE)
@@ -25,12 +38,13 @@ def find_sentence_indices(skill, sentences_array):
     return matched_indices
 
 def extract_skills(description):
-    results = nlp(description)
     skills = []
-    for entity in results:
-        if entity['entity_group'] in ['ORG', 'MISC']:
-            skills.append(entity['word'])
-    return skills
+    for chunk in chunk_bullets(description, nlp.tokenizer):
+        results = nlp(chunk)
+        for entity in results:
+            if entity['entity_group'] in ['ORG', 'MISC']:
+                skills.append(entity['word'])
+    return list(dict.fromkeys(skills))
 
 def extract_skills_with_indices(description, description_list):
     results = nlp(description)
