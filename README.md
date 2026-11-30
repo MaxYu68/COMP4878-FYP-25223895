@@ -44,7 +44,7 @@ Matched skills / Missing skills / Match rate
 
 * **Skill normalisation**: ESCO skills taxonomy
 
-* **Semanctic matching**: Sentence-BERT (`BAAI/bge-base-en-v1.5`)
+* **Semantic matching**: Sentence-BERT (`BAAI/bge-base-en-v1.5`)
 
 * **LLM**: Ollama (LFM2.5)
 
