@@ -26,7 +26,7 @@ def get_job(job_id):
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT job_id, job_title, company, requirements FROM Jobs WHERE job_id = %s",
+            "SELECT job_id, job_title, company, requirements, source_url FROM Jobs WHERE job_id = %s",
             (job_id,),
         )
         return cursor.fetchone()
@@ -38,7 +38,7 @@ def list_jobs():
     conn = mysql.connector.connect(**DB_CONFIG)
     try:
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT job_id, job_title, company FROM Jobs ORDER BY job_id")
+        cursor.execute("SELECT job_id, job_title, company, source_url FROM Jobs ORDER BY job_id")
         return jsonify(cursor.fetchall())
     except mysql.connector.Error as e:
         return jsonify({"error": f"database error: {e}"}), 500
@@ -80,6 +80,7 @@ def match():
             "job_id": job["job_id"],
             "job_title": job["job_title"],
             "company": job["company"],
+            "source_url": job["source_url"],
         },
         "matched_skills": matched_skills,
         "missing_skills": missing_skills,

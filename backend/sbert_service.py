@@ -16,44 +16,6 @@ else:
 
 model = SentenceTransformer(target)
 
-jd_skills = [
-    "PostgreSQL",
-    "NoSQL",
-    "AWS",
-    "Alibaba Cloud",
-    "Backend",
-    "JavaScript",
-    "HTML",
-    "CSS",
-    "Vue.js",
-    "React",
-    "Angular",
-    "REST",
-    "JSON",
-    "XML"
-]
-
-jd2 = [
-    "as PostgreSQL/NoSQL, Knowledge of cloud services like AWS/Alibaba Cloud, Expertise in RESTful API design and development, Familiarity with browser APIs and optimizing front-end performance, Backend server performance tuning and resource optimization.",
-    "Technical Skills: Proficiency in any object-oriented programming language, Familiarity with web application development using JavaScript, HTML, and CSS, along with experience in modern UI frameworks such as Vue.js, React, or Angular, Understanding of RESTful APIs and structured data formats (JSON, XML)."
-]
-
-resume_skills = [
-    "Python",
-    "Java",
-    "SQL"
-]
-
-resume_skills2 = [
-    "Python (computer programming)",
-    "Java (computer programming)",
-    "SQL"
-    "REST API Development",
-    "Analytical Problem Solving",
-    "Technical Documentation",
-    "Agile Development Practices"
-]
-
 def exact_hit(skill, lines):
     pattern = r"(?<!\w)" + re.escape(skill.lower()) + r"(?!\w)"
     for i, line in enumerate(lines):
@@ -111,14 +73,3 @@ def match_sbert(jd_skills, resume_skills, threshold=0.7, promprts=False):
             })
 
     return matched_skills, missing_skills
-
-'''# 輸出結果
-print("=== 命中技能 (Matched Skills via SBERT) ===")
-matched_skills, missing_skills = match_sbert(jd_skills, resume_skills)
-
-for item in matched_skills:
-    print(f"JD 需求: {item['jd_requirement']:<20} <-> 履歷具備: {item['matched_by_resume']:<20} (相似度: {item['similarity']})")
-
-print("\n=== 缺失技能缺口 (Skill Gap) ===")
-for item in missing_skills:
-    print(f"JD 需求: {item['jd_requirement']:<20} | 履歷最接近但未達標: {item['closest_match_attempt']:<20} (相似度: {item['best_score']})")'''

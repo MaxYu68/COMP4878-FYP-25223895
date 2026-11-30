@@ -13,7 +13,8 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/fyp_dump.sql:/docker-entrypoint-initdb.d/02_data.sql
       - mysql_data:/var/lib/mysql
 
 volumes:

@@ -55,31 +55,3 @@ def extract_skills_with_indices(description, description_list):
             if index_array:
                 skills_with_indices.append((entity['word'], index_array))
     return skills_with_indices
-
-'''
-
-print("")
-
-text_list = [
-    "Python",
-    "Java",
-    "SQL",
-    "REST API Development",
-    "Analytical Problem Solving",
-    "Technical Documentation",
-    "Agile Development Practices"
-]
-
-text = ""
-
-for item in text_list:
-    text += item + " "
-
-skills_with_indices = extract_skills_with_indices(text, text_list)
-for skill, indices in skills_with_indices:
-    print(skill, indices)
-
-#extracted_skills = extract_skills(text)
-#print(extracted_skills)
-
-'''

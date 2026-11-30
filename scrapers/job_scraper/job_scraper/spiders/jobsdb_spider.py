@@ -44,19 +44,15 @@ class JobsdbSpider(scrapy.Spider):
             )
 
     def parse_detail(self, response, item_data):
-        # 1. 優先抓取所有 <li> 標籤內的文字 (這些就是自然的 Requirement Bullet Points)
         li_items = response.css('div[data-automation="jobAdDetails"] li *::text').getall()
         
-        # 清洗每個 <li> 項目：去除多餘空格並過濾掉太短的空白行
         cleaned_bullets = [item.strip() for item in li_items if item.strip() and len(item.strip()) > 3]
 
-        # 2. 備援機制 (Fallback)：如果該頁面 HR 沒有用 <ul>/<li> 列表，才回退抓取所有文字段落
         if not cleaned_bullets:
             p_items = response.css('div[data-automation="jobAdDetails"] p *::text').getall()
             cleaned_bullets = [item.strip() for item in p_items if item.strip() and len(item.strip()) > 10]
 
-        # 3. 將列表轉換成點陣式的乾淨字串，或者直接存成 List 陣列
-        item_data['requirements_list'] = cleaned_bullets  # 存成 Array 方便後續按條目做 SBERT
+        item_data['requirements_list'] = cleaned_bullets
         item_data['cleaned_description'] = "\n".join([f"• {bullet}" for bullet in cleaned_bullets])
         
         yield item_data

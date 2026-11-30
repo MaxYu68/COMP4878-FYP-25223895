@@ -1,10 +1,12 @@
 from ner_service import extract_skills, extract_skills_with_indices, chunk_bullets
 from dict_service import normalize_skill
 from sbert_service import match_sbert
+import re
 
 def run_pipeline(jd, resume_description):
+    SPLIT_PATTERN = r"[\n,;，、]+"
     
-    resume_description_list = [line.strip() for line in resume_description.splitlines() if line.strip()]
+    resume_description_list = [p.strip() for p in re.split(SPLIT_PATTERN, resume_description) if p.strip()]
 
     resume_skills_text = " ".join(resume_description_list)
 
@@ -21,7 +23,12 @@ def run_pipeline(jd, resume_description):
             keep_indices.append(index)
 
     for index in range(len(resume_description_list) - 1, -1, -1):
-        if index not in keep_indices:
+        item = resume_description_list[index]
+        if index in keep_indices:
+            continue
+        if len(item.split()) <= 3: #short fragment = probably a skill itself
+            resume_description_list[index] = normalize_skill(item)
+        else:
             resume_description_list.pop(index)
 
     for index, item in enumerate(job_skills):
@@ -29,16 +36,5 @@ def run_pipeline(jd, resume_description):
     job_skills = list(dict.fromkeys(job_skills))
 
     matched_skills, missing_skills = match_sbert(job_skills, resume_description_list, 0.6, True) #try 0.7 & True
-    
+
     return matched_skills, missing_skills
-
-#sbert
-'''
-print("\n=== 命中技能 (Matched Skills via SBERT) ===")
-for item in matched_skills:
-    print(f"JD 需求: {item['jd_requirement']:<20} <-> 履歷具備: {item['matched_by_resume']:<20} (相似度: {item['similarity']})")
-
-print("\n=== 缺失技能缺口 (Skill Gap) ===")
-for item in missing_skills:
-    print(f"JD 需求: {item['jd_requirement']:<20} | 履歷最接近但未達標: {item['closest_match_attempt']:<20} (相似度: {item['best_score']})")
-'''
