@@ -1,6 +1,6 @@
-from ner_service import extract_skills, extract_skills_with_indices, chunk_bullets
-from dict_service import normalize_skill
-from sbert_service import match_sbert
+from skill_extractor import extract_skills, extract_skills_with_indices
+from skill_normalizer import normalize_skill, split_compound
+from skill_matcher import match_sbert
 import re
 
 def run_pipeline(jd, resume_description):
@@ -27,12 +27,14 @@ def run_pipeline(jd, resume_description):
         if index in keep_indices:
             continue
         if len(item.split()) <= 3: #short fragment = probably a skill itself
-            resume_description_list[index] = normalize_skill(item)
+            # "C++/C#" -> ["C++", "C#"]
+            resume_description_list[index:index + 1] = [normalize_skill(p) for p in split_compound(item)]
         else:
             resume_description_list.pop(index)
 
-    for index, item in enumerate(job_skills):
-        job_skills[index] = normalize_skill(item)
+    #split "C++/C#/ASP.net" into separate skills, then normalize
+    job_skills = [part for skill in job_skills for part in split_compound(skill)]
+    job_skills = [normalize_skill(skill) for skill in job_skills]
     job_skills = list(dict.fromkeys(job_skills))
 
     matched_skills, missing_skills = match_sbert(job_skills, resume_description_list, 0.6, True) #try 0.7 & True

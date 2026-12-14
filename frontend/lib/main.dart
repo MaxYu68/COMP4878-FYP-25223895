@@ -152,7 +152,7 @@ class _JobsPageState extends State<JobsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Skill Gap Matcher'),
+        title: const Text('Skill Gap Analyzer'),
         actions: [
           IconButton(
             tooltip: 'Reload jobs',

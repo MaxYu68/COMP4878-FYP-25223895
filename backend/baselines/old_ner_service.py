@@ -14,18 +14,34 @@ else:
 
 nlp = pipeline("ner", model=target, tokenizer=target, aggregation_strategy="first")
 
+def split_long(text, tokenizer, max_tokens):
+    # 一條 bullet 太長：先按句號拆，仲係太長就按字數拆
+    pieces = []
+    for sent in re.split(r'(?<=[.!?;])\s+', text):
+        cur = []
+        for w in sent.split():
+            if cur and len(tokenizer(" ".join(cur + [w]), add_special_tokens=False)['input_ids']) > max_tokens:
+                pieces.append(" ".join(cur))
+                cur = []
+            cur.append(w)
+        if cur:
+            pieces.append(" ".join(cur))
+    return pieces
+
 def chunk_bullets(bullets, tokenizer, max_tokens=400):
     chunks, current, length = [], [], 0
-    for b in bullets:
-        n = len(tokenizer(b, add_special_tokens=False)['input_ids'])
-        if current and length + n > max_tokens:
-            chunks.append("\n".join(current))
-            current, length = [], 0
-        current.append(b)
-        length += n
+    for bullet in bullets:
+        for b in split_long(bullet, tokenizer, max_tokens):
+            n = len(tokenizer(b, add_special_tokens=False)['input_ids'])
+            if current and length + n > max_tokens:
+                chunks.append("\n".join(current))
+                current, length = [], 0
+            current.append(b)
+            length += n
     if current:
         chunks.append("\n".join(current))
     return chunks
+
 
 def find_sentence_indices(skill, sentences_array):
     pattern = re.compile(rf'\b{re.escape(skill)}\b', re.IGNORECASE)
