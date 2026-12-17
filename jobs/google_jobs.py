@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 client = serpapi.Client(api_key=os.getenv("SERPAPI_API_KEY"))
 
-KEYWORDS = ["Software Engineer", "Developer", "Programmer"]
+KEYWORDS = ["Frontend Developer", "Backend Developer", "Mobile Developer"] #"Software Engineer", "Developer", "Programmer"
 MAX_PAGES = 3
 
 all_jobs, seen, searches_used = [], set(), 0

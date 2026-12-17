@@ -5,7 +5,7 @@ import mysql.connector
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-
+from llm_service import advise
 from pipeline import run_pipeline
 
 load_dotenv()
@@ -87,6 +87,10 @@ def match():
         "match_rate": round(len(matched_skills) / total, 4) if total else None,
     }), 200
 
+@app.route("/advice", methods=["POST"])
+def advice():
+    d = request.get_json(silent=True) or {}
+    return jsonify({"advice": advise(d.get("job_title", ""), d.get("matched_skills", []), d.get("missing_skills", []))})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000, use_reloader=False)

@@ -1,7 +1,7 @@
 import pandas as pd
 import re
 
-df = pd.read_csv('./backend/esco_skills_en.csv')
+df = pd.read_csv('esco_skills_en.csv')
 
 pref_set = set()
 pref_original_map = {}
