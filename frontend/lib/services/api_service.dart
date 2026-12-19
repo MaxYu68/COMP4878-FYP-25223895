@@ -33,18 +33,41 @@ Future<String?> getAdvice({
   required List<String> matchedSkills,
   required List<String> missingSkills,
 }) async {
-  final res = await http.post(
-    Uri.parse('$apiBase/advice'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({
-      'job_title': jobTitle,
-      'matched_skills': matchedSkills,
-      'missing_skills': missingSkills,
-    }),
-  );
+  final res = await http
+      .post(
+        Uri.parse('$apiBase/advice'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'job_title': jobTitle,
+          'matched_skills': matchedSkills,
+          'missing_skills': missingSkills,
+        }),
+      )
+      .timeout(apiTimeout);
   final data = jsonDecode(res.body) as Map<String, dynamic>;
   if (res.statusCode != 200) {
     throw Exception(data['error'] ?? 'HTTP ${res.statusCode}');
   }
   return (data['advice'] as String?)?.trim();
+}
+
+Future<Map<String, dynamic>> getLearningPath({
+  required int jobId,
+  required List<String> missingSkills,
+}) async {
+  final res = await http
+      .post(
+        Uri.parse('$apiBase/learning-path'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'job_id': jobId,
+          'missing_skills': missingSkills,
+        }),
+      )
+      .timeout(apiTimeout);
+  final data = jsonDecode(res.body) as Map<String, dynamic>;
+  if (res.statusCode != 200) {
+    throw Exception(data['error'] ?? 'HTTP ${res.statusCode}');
+  }
+  return data;
 }
